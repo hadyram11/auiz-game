@@ -38,6 +38,14 @@
       <button id="btn-new-game" class="btn btn-primary btn-lg" type="button">لعبة جديدة</button>
       <button id="btn-how" class="btn btn-ghost btn-lg" type="button">إزاي تلعب؟</button>
     </div>
+    <div class="sub-strip" id="sub-strip">
+      <span class="ss-dot" id="sub-dot"></span>
+      <span class="ss-text" id="sub-text">نسخة مجانية</span>
+      <button id="btn-activate-open" class="btn btn-ghost btn-sm" type="button">اشتري / فعّل كود</button>
+    </div>
+    <p class="hint">كل لعبة ٦ فئات</p>
+    <div class="home-cta" style="flex-wrap:wrap"><button class="btn btn-ghost" type="button" data-pack="0">لعبة واحدة · ٢٠ جنيه</button><button class="btn btn-ghost" type="button" data-pack="1">لعبتين · ٤٠ جنيه</button><button class="btn btn-ghost" type="button" data-pack="2">٤ ألعاب · ٨٠ جنيه</button><button class="btn btn-ghost" type="button" data-pack="3">٦ ألعاب · ١٦٠ جنيه</button></div>
+
     <ul class="home-facts">
       <li><b>٦</b><span>فئات مختارة</span></li>
       <li><b>٣٦</b><span>سؤال</span></li>
@@ -67,6 +75,31 @@
 </section>
 
 <!-- ===== تسجيل الدخول / حساب جديد ===== -->
+<!-- ===== تفعيل الاشتراك ===== -->
+<section id="screen-activate" class="screen">
+  <div class="auth-wrap">
+    <div class="auth-card">
+      <img class="auth-logo" src="images/logo-mark.png" alt="" width="58" height="58">
+      <h2 class="act-title">رصيد الألعاب</h2>
+      <p class="hint act-hint">١. اختار الباقة وحوّل بأي طريقة. ٢. ابعت صورة التحويل على واتساب. ٣. حط الكود اللي هيوصلك تحت.</p>
+      <select id="pack" class="field"><option value="0">لعبة واحدة — ٢٠ جنيه</option><option value="1">لعبتين — ٤٠ جنيه</option><option value="2">٤ ألعاب — ٨٠ جنيه</option><option value="3">٦ ألعاب — ١٦٠ جنيه</option></select>
+      <div id="pay-info" class="hint"></div>
+      <button id="btn-receipt" class="btn btn-ghost auth-submit" type="button">ابعت صورة التحويل على واتساب</button>
+      <form id="form-activate" class="auth-form" novalidate>
+        <div>
+          <label class="field-label" for="code-input">كود التفعيل</label>
+          <input id="code-input" class="field code-field" type="text" dir="ltr" inputmode="text"
+                 placeholder="FHL1..." autocomplete="off" spellcheck="false">
+        </div>
+        <p id="code-msg" class="auth-msg" role="alert"></p>
+        <button class="btn btn-primary auth-submit" type="submit">فعّل الكود</button>
+      </form>
+      <p id="act-status" class="hint act-status"></p>
+      <button class="btn btn-ghost auth-back" data-back="home" type="button">رجوع</button>
+    </div>
+  </div>
+</section>
+
 <section id="screen-auth" class="screen">
   <div class="auth-wrap">
     <div class="auth-card">
@@ -380,6 +413,7 @@
 <div class="burst" id="burst" aria-hidden="true"></div>
 
 <script src="questions.js"></script>
+<script src="codes.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex"><title>فهلوة — لوحة الأكواد</title>
+<link rel="stylesheet" href="style.css"></head><body>
+<div class="admin-wrap">
+<div class="admin-card">
+  <h1 class="admin-title">المفتاح (مرة واحدة)</h1>
+  <button id="make" class="btn btn-ghost" type="button">اعمل مفتاح جديد</button>
+  <label class="field-label" for="priv">المفتاح السري — احفظه عندك ومتبعتهوش ولا ترفعه</label>
+  <textarea id="priv" class="admin-out"></textarea>
+  <label class="field-label" for="pub">المفتاح العام — حطه في PUBLIC_KEY جوه codes.js</label>
+  <textarea id="pub" class="admin-out" readonly></textarea>
+</div>
+<div class="admin-card">
+  <h1 class="admin-title">توليد كود</h1>
+  <select id="games" class="field">
+    <option value="1">لعبة — ٢٠ جنيه</option><option value="2">لعبتين — ٤٠ جنيه</option>
+    <option value="4">٤ ألعاب — ٨٠ جنيه</option><option value="6">٦ ألعاب — ١٦٠ جنيه</option>
+  </select>
+  <button id="gen" class="btn btn-primary" type="button">ولّد كود</button>
+  <textarea id="out" class="admin-out" readonly dir="ltr"></textarea>
+</div></div>
+<script>
+const $ = s => document.querySelector(s), alg = { name: 'ECDSA', namedCurve: 'P-256' };
+const enc = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+$('#priv').value = localStorage.getItem('fhl.priv') || '';
+$('#priv').onchange = () => localStorage.setItem('fhl.priv', $('#priv').value.trim());
+$('#make').onclick = async () => {
+  if ($('#priv').value && !confirm('المفتاح الجديد هيبطّل كل الأكواد القديمة. متأكد؟')) return;
+  const k = await crypto.subtle.generateKey(alg, true, ['sign','verify']);
+  $('#priv').value = enc(await crypto.subtle.exportKey('pkcs8', k.privateKey));
+  $('#pub').value = enc(await crypto.subtle.exportKey('spki', k.publicKey));
+  $('#priv').onchange();
+};
+$('#gen').onclick = async () => {
+  try {
+    const raw = atob($('#priv').value.trim().replace(/-/g,'+').replace(/_/g,'/'));
+    const key = await crypto.subtle.importKey('pkcs8', Uint8Array.from(raw, c => c.charCodeAt(0)), alg, false, ['sign']);
+    const body = 'FHL1.' + $('#games').value + '.' + enc(crypto.getRandomValues(new Uint8Array(6)));
+    const sig = await crypto.subtle.sign({ name:'ECDSA', hash:'SHA-256' }, key, new TextEncoder().encode(body));
+    $('#out').value = body + '.' + enc(sig);
+  } catch (e) { $('#out').value = 'المفتاح السري ناقص أو غلط'; }
+};
+</script></body></html>

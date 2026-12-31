@@ -113,6 +113,72 @@ function library() {
   return CATEGORIES.slice();
 }
 
+/* ---------- الاشتراك وأكواد التفعيل (v11) ----------
+   التحقق كله في codes.js. اللعبة بتسأل هنا: في اشتراك شغال؟
+   ولو مفيش، فاضل كام لعبة مجانية النهاردة؟ */
+// المجاني لكل حساب؛ الفئات المدفوعة بتتفتح لما يبقى فيه رصيد
+function available(c) {
+  if (!c.questions || c.questions.length < 6) return false;
+  return !window.FHL || window.FHL.balance() > 0 || !!c.free;
+}
+
+function canPlayNow() {
+  if (!window.FHL) return true;
+  window.FHL.setUser(session && session.mode === 'account' ? session.name : 'guest');
+  return window.FHL.freeLeft() > 0 || window.FHL.balance() > 0;
+}
+
+function renderSubStrip() {
+  const text = $('#sub-text');
+  if (!text || !window.FHL) return;
+  canPlayNow();
+  text.textContent = 'رصيد الألعاب: ' + arabicNum(window.FHL.balance()) +
+    ' · مجاني: ' + arabicNum(window.FHL.freeLeft());
+  $('#sub-dot').classList.toggle('on', canPlayNow());
+}
+
+function renderActivate() {
+  const F = window.FHL;
+  if (!F) return;
+  $('#act-status').textContent = 'رصيدك: ' + arabicNum(F.balance()) + ' لعبة، ومجاني: ' + arabicNum(F.freeLeft());
+  const P = F.PAY;
+  $('#pay-info').innerHTML =
+    '<p>فودافون كاش: <b dir="ltr">' + P.vodafone + '</b></p>' +
+    '<p>إنستاباي: <b dir="ltr">' + P.instapay + '</b></p>' +
+    '<p>IBAN (تركيا): <b dir="ltr">' + P.iban + '</b><br>باسم: ' + P.ibanName + '</p>';
+}
+
+function openActivate() {
+  $('#code-msg').textContent = '';
+  $('#code-input').value = '';
+  renderActivate();
+  show('activate');
+}
+
+function sendReceipt() {
+  const pack = window.FHL.PACKS[Number($('#pack').value)];
+  const msg = 'عايز كود ' + pack.games + ' لعبة بسعر ' + pack.price + ' جنيه. هبعت صورة التحويل.';
+  window.open('https://wa.me/' + window.FHL.PAY.whatsapp + '?text=' + encodeURIComponent(msg), '_blank');
+}
+
+async function applyCode(e) {
+  if (e) e.preventDefault();
+  if (!window.FHL) return;
+  const msg = $('#code-msg');
+  const res = await window.FHL.activate($('#code-input').value);
+  if (!res.ok) {
+    msg.textContent = { used: 'الكود ده اتستخدم قبل كده على الجهاز ده.', nokey: 'الأكواد لسه مش متفعّلة في الموقع.',
+      storage: 'المتصفح مانع الحفظ.' }[res.reason] || 'الكود مش صح — انسخه كله زي ما وصلك.';
+    beep(300, 0.09, 'sine', 0.6);
+    return;
+  }
+  $('#code-input').value = '';
+  renderSubStrip();
+  renderActivate();
+  msg.textContent = 'تمام — اتضاف ' + arabicNum(res.games) + ' لعبة لرصيدك.';
+  beep(760, 0.1, 'triangle', 0.8);
+}
+
 // أرقام عربية للعرض
 function arabicNum(n) {
   return String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; });
@@ -248,12 +314,14 @@ function chosenLives(teamIndex) {
 
 /* ---------- البداية: من شاشة الفئات ---------- */
 function goNewGame() {
+  // الاشتراك: لو مفيش اشتراك شغال واللعب المجاني خلص، بنفتح شاشة الكود
   if (session && session.mode === 'account') { startFlow(); return; }
   if (guestMode) { startFlow(); return; }
   showAuth();
 }
 
 function startFlow() {
+  if (!canPlayNow()) { openActivate(); return; }
   beep(520, 0.08, 'triangle', 0.7);
   state = freshState();
   applyTeamColors();
@@ -516,12 +584,17 @@ function startGame() {
 
   // لو اللعبة بادئة خلاص، الزرار بيرجّعك للبورد من غير ما يمسح النتايج
   if (!state.started) {
+    if (!canPlayNow()) { openActivate(); return; }
+    if (!state.categories.every(available)) { startFlow(); return; }
     state.started = true;
     state.turn = 0;
     state.skipNext = [false, false];
     state.used = {};
     state.over = false;
     state.timeLeft = state.timeLimit;
+    // لعبة جديدة على النسخة المجانية = لعبة من المسموح النهاردة
+    if (window.FHL) window.FHL.consume();
+    renderSubStrip();
   }
   applyTeamColors();
   renderBoard();
@@ -715,7 +788,11 @@ function beep(freq, dur, type, vol) {
     const gain = audioCtx.createGain();
     osc.type = type || 'sine';
     osc.frequency.value = freq;
-    gain.gain.setValueAtTime(0.07 * (vol === undefined ? 1 : vol), audioCtx.currentTime);
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const t = audioCtx.currentTime;
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.exponentialRampToValueAtTime(0.09 * (vol === undefined ? 1 : vol), t + 0.01);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     osc.connect(gain);
     gain.connect(audioCtx.destination);
     osc.start();
@@ -729,6 +806,24 @@ function beep(freq, dur, type, vol) {
 function chime(notes) {
   notes.forEach(function (f, i) {
     setTimeout(function () { beep(f, 0.15, 'triangle', 1); }, i * 95);
+  });
+}
+
+// مؤثرات الأحداث: [التردد، البداية بالمللي، المدة بالثانية، نوع الموجة]
+const SFX = {
+  correct: [[523, 0, 0.14], [659, 90, 0.14], [784, 180, 0.14], [1047, 270, 0.4]],
+  nobody:  [[330, 0, 0.2, 'sawtooth'], [262, 180, 0.2, 'sawtooth'], [196, 360, 0.45, 'sawtooth']],
+  timeup:  [[180, 0, 0.18, 'square'], [180, 240, 0.45, 'square']],
+  reveal:  [[440, 0, 0.08], [660, 80, 0.08], [880, 160, 0.22]],
+  win:     [[523, 0, 0.18], [523, 180, 0.12], [523, 310, 0.12], [659, 440, 0.3],
+            [587, 740, 0.18], [659, 920, 0.18], [784, 1100, 0.7], [1047, 1100, 0.7]]
+};
+
+function sfx(name) {
+  SFX[name].forEach(function (n) {
+    setTimeout(function () {
+      beep(n[0], n[2], n[3] || 'triangle', n[3] ? 0.55 : 1);
+    }, n[1]);
   });
 }
 
@@ -782,7 +877,7 @@ function timerStep() {
   if (state.timeLeft <= 0 && !state.timeUpFired) {
     state.timeUpFired = true;
     renderTimer();
-    beep(170, 0.32, 'sawtooth', 0.85);
+    sfx('timeup');
     onTimeUp();
     return;
   }
@@ -1001,7 +1096,7 @@ function goBackToQuestion() {
   renderLifelines();
   if (state.timeLeft <= 0) state.timeLeft = state.timeLimit;
   runTimer();
-  beep(420, 0.09, 'triangle', 0.8);
+  sfx('reveal');
 }
 
 /* ---------- مين اللي جاوب ----------
@@ -1013,7 +1108,7 @@ function awardTo(idx) {
 
   team.score += pts;
   state.used[cellKey(state.current.catId, state.current.row)] = { by: idx };
-  chime([660, 880, 1180]);
+  sfx('correct');
   flashPoints(idx, pts);
   burstConfetti(team.color);
   updateScores();
@@ -1031,7 +1126,7 @@ function noOneAnswered() {
   hint.className = 'q-hint bad';
   hint.textContent = 'لا أحد جاوب — مفيش نقاط للفريقين، والدور بيعدي';
   hint.hidden = false;
-  beep(240, 0.24, 'triangle', 0.85);
+  sfx('nobody');
 
   setTimeout(function () { nextTurn(); }, 700);
 }
@@ -1158,6 +1253,7 @@ function endGame() {
 
   makeConfetti();
   show('end');
+  sfx('win');
 }
 
 function makeConfetti() {
@@ -1289,10 +1385,23 @@ function renderCats() {
   grid.innerHTML = '';
   const empty = $('#cats-empty');
   if (empty) empty.hidden = list.length > 0;
-  list.forEach(function (cat, i) {
-    const card = makeCatCard(cat);
-    card.style.animationDelay = (i * 30) + 'ms';
-    grid.appendChild(card);
+  const groups = [];
+  list.forEach(function (c) { if (groups.indexOf(c.group) < 0) groups.push(c.group); });
+  groups.forEach(function (group) {
+    const head = document.createElement('h3');
+    head.textContent = group;
+    head.style.gridColumn = '1 / -1';
+    grid.appendChild(head);
+    list.filter(function (c) { return c.group === group; }).forEach(function (cat) {
+      const card = makeCatCard(cat);
+      if (!available(cat)) {
+        card.style.opacity = '0.4';
+        card.querySelectorAll('button').forEach(function (b) { b.disabled = true; });
+        const meta = card.querySelector('.cp-meta');
+        if (meta) meta.textContent = cat.questions.length < 6 ? 'قريباً' : 'مدفوعة 🔒';
+      }
+      grid.appendChild(card);
+    });
   });
   renderCatsTurn();
   renderCatsSummary();
@@ -1464,7 +1573,7 @@ function randomCats() {
   while (guard++ < 100) {
     const team = state.picks[0].length < CATS_PER_TEAM ? 0 : (state.picks[1].length < CATS_PER_TEAM ? 1 : -1);
     if (team < 0) break;
-    const free = library().filter(function (c) { return pickedBy(c.id) < 0; });
+    const free = library().filter(function (c) { return pickedBy(c.id) < 0 && available(c); });
     if (!free.length) break;
     state.picks[team].push(free[Math.floor(Math.random() * free.length)].id);
   }
@@ -1518,7 +1627,10 @@ function resetProgress() {
 /* ---------- ربط الأزرار ---------- */
 /* ---------- إعادة نفس اللعبة: نفس الفئات ونفس الفرق، النقاط من الأول ---------- */
 function replayGame() {
-  if (!state.categories.length) { startFlow(); return; }
+  if (!canPlayNow()) { openActivate(); return; }
+  if (!state.categories.length || !state.categories.every(available)) { startFlow(); return; }
+  if (window.FHL) window.FHL.consume();
+  renderSubStrip();
   state.teams.forEach(function (t) { t.score = 0; t.usedLives = {}; });
   state.used = {};
   state.over = false;
@@ -1542,59 +1654,21 @@ document.addEventListener('DOMContentLoaded', function () {
   document.title = GAME_NAME + ' — أسئلة بين فريقين';
 
   // الشاشة الرئيسية
+  renderSubStrip();
   $('#btn-new-game').addEventListener('click', goNewGame);
-  $('#btn-how').addEventListener('click', function () {
-    const how = $('#how');
-    if (how) how.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  $('#btn-activate-open').addEventListener('click', openActivate);
+  $('#form-activate').addEventListener('submit', applyCode);
+  $('#btn-receipt').addEventListener('click', sendReceipt);
+  document.querySelectorAll('[data-pack]').forEach(function (btn) {
+    btn.addEventListener('click', function () { openActivate(); $('#pack').value = btn.dataset.pack; });
   });
-  $('#btn-account').addEventListener('click', function () {
-    if (session && session.mode === 'account') { logout(); return; }
-    showAuth();
-  });
-
-  // تسجيل الدخول / حساب جديد
-  $('#tab-login').addEventListener('click', function () { setAuthTab('login'); });
-  $('#tab-signup').addEventListener('click', function () { setAuthTab('signup'); });
-  $('#form-login').addEventListener('submit', function (e) { e.preventDefault(); doLogin(); });
-  $('#form-signup').addEventListener('submit', function (e) { e.preventDefault(); doSignup(); });
-  $('#btn-guest').addEventListener('click', function () {
-    setSession('guest', 'ضيف');
-    startFlow();
-  });
-  $('#btn-forgot').addEventListener('click', function () {
-    if (!account) return;
-    if (!window.confirm('الحساب محفوظ على الجهاز بس، فمفيش استرجاع لكلمة السر. تحذف الحساب وتعمل واحد جديد؟')) return;
-    account = null;
-    lsDel(LS_ACCOUNT);
-    logout();
-    showAuth('signup');
-  });
-
-  // اختيار الفئات
-  $('#cat-search').addEventListener('input', renderCats);
-  $('#btn-random').addEventListener('click', randomCats);
-  $('#btn-cats-next').addEventListener('click', goSetup);
-
-
-  // اللعبة
-  $('#btn-start').addEventListener('click', startGame);
-  $('#btn-reveal').addEventListener('click', revealAnswer);
-  $('#btn-back-q').addEventListener('click', goBackToQuestion);
-  $('#who-a').addEventListener('click', function () { awardTo(0); });
-  $('#who-b').addEventListener('click', function () { awardTo(1); });
-  $('#who-none').addEventListener('click', noOneAnswered);
-  $('#btn-timer').addEventListener('click', toggleTimer);
-  $('#btn-timer-reset').addEventListener('click', resetTimer);
-  $('#btn-q-back').addEventListener('click', questionBack);
-  $('#btn-board-back').addEventListener('click', function () { goBackTo('setup'); });
-  $('#turn-switch').addEventListener('click', switchTurn);
-  $('#btn-end-game').addEventListener('click', endGame);
   $('#btn-restart').addEventListener('click', replayGame);
   $('#btn-change-cats').addEventListener('click', function () { startFlow(); });
   $('#btn-sound').addEventListener('click', toggleSound);
   $('#btn-exit').addEventListener('click', function () {
     stopTimer();
     if (guestMode) { session = null; guestMode = false; updateHomeAccount(); }
+    renderSubStrip();
     show('home');
   });
 

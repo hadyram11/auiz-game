@@ -24,6 +24,8 @@
 const CATEGORIES = [
   {
     id: 'geo',
+    group: 'ثقافة',
+    free: true,
     name: 'جغرافيا',
     image: 'images/geo.jpg',
     questions: [
@@ -42,6 +44,8 @@ const CATEGORIES = [
   },
   {
     id: 'history',
+    group: 'ثقافة',
+    free: true,
     name: 'تاريخ',
     image: 'images/history.jpg',
     questions: [
@@ -61,6 +65,8 @@ const CATEGORIES = [
   },
   {
     id: 'art',
+    group: 'فن',
+    free: true,
     name: 'فن',
     image: 'images/art.jpg',
     questions: [
@@ -80,6 +86,8 @@ const CATEGORIES = [
   },
   {
     id: 'sport',
+    group: 'رياضة',
+    free: true,
     name: 'رياضة',
     image: 'images/sport.jpg',
     questions: [
@@ -99,6 +107,8 @@ const CATEGORIES = [
   },
   {
     id: 'science',
+    group: 'ثقافة',
+    free: true,
     name: 'علوم',
     image: 'images/science.jpg',
     questions: [
@@ -118,6 +128,8 @@ const CATEGORIES = [
   },
   {
     id: 'general',
+    group: 'ثقافة',
+    free: true,
     name: 'عام',
     image: 'images/general.jpg',
     questions: [
@@ -136,3 +148,17 @@ const CATEGORIES = [
     ]
   }
 ];
+
+/* فئات مدفوعة: حط ٦ أسئلة في questions بين القوسين والفئة هتتفتح.
+   مثال: { q: 'السؤال؟', answer: 'الإجابة' },
+   لقسم رئيسي جديد اكتب group باسم جديد. */
+CATEGORIES.push(
+  { id: 'ucl', group: 'رياضة', name: 'دوري الأبطال', questions: [] },
+  { id: 'laliga', group: 'رياضة', name: 'الدوري الإسباني', questions: [] },
+  { id: 'epl', group: 'رياضة', name: 'الدوري الإنجليزي', questions: [] },
+  { id: 'egl', group: 'رياضة', name: 'الدوري المصري', questions: [] },
+  { id: 'movies', group: 'فن', name: 'أفلام ومسلسلات', questions: [] },
+  { id: 'songs', group: 'فن', name: 'أغاني', questions: [] },
+  { id: 'quran', group: 'دين', name: 'القرآن', questions: [] },
+  { id: 'seera', group: 'دين', name: 'السيرة', questions: [] }
+);
