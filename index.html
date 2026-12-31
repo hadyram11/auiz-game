@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#08111b">
+<title>فهلوة</title>
+<meta name="description" content="فهلوة — لعبة أسئلة بين فريقين على شاشة واحدة">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="icon" type="image/png" sizes="512x512" href="images/logo-mark.png">
+<link rel="apple-touch-icon" href="images/logo-mark.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ===== الشاشة الرئيسية ===== -->
+<section id="screen-home" class="screen active">
+  <header class="home-bar">
+    <span class="hb-brand">
+      <img src="images/logo-mark.png" alt="" width="34" height="34">
+      <span>فهلوة</span>
+    </span>
+    <div class="hb-actions">
+      <span id="hb-user" class="hb-user" hidden></span>
+      <button id="btn-account" class="btn btn-ghost btn-sm" type="button">تسجيل الدخول</button>
+    </div>
+  </header>
+
+  <div class="home">
+    <div class="brand">
+      <img class="brand-logo" src="images/logo.png" alt="فهلوة" width="560" height="512">
+      <h1 id="game-name" class="sr-only">فهلوة</h1>
+    </div>
+    <p class="home-tag">لعبة أسئلة بين فريقين على شاشة واحدة: اختاروا فئاتكم، سمّوا فرقكم، وخلّوا الفهلوة تتكلم.</p>
+    <div class="home-cta">
+      <button id="btn-new-game" class="btn btn-primary btn-lg" type="button">لعبة جديدة</button>
+      <button id="btn-how" class="btn btn-ghost btn-lg" type="button">إزاي تلعب؟</button>
+    </div>
+    <ul class="home-facts">
+      <li><b>٦</b><span>فئات مختارة</span></li>
+      <li><b>٣٦</b><span>سؤال</span></li>
+      <li><b>٣</b><span>وسائل مساعدة لكل فريق</span></li>
+    </ul>
+  </div>
+
+  <section class="how" id="how">
+    <h2>إزاي تلعب</h2>
+    <ol class="how-steps">
+      <li>
+        <span class="hs-n">١</span>
+        <div><b>سجّل حسابك</b><p>اسم وبسّورد بيتحفظوا على جهازك، أو العب كضيف على طول.</p></div>
+      </li>
+      <li>
+        <span class="hs-n">٢</span>
+        <div><b>اختاروا الفئات</b><p>كل فريق يختار ٣ فئات من المكتبة، أو ضيف فئة بأسئلتك انت.</p></div>
+      </li>
+      <li>
+        <span class="hs-n">٣</span>
+        <div><b>سمّوا الفرق والعبوا</b><p>اسم اللعبة، أسماء الفرق، ألوانهم، ووسائل المساعدة — وبعدها البورد.</p></div>
+      </li>
+    </ol>
+  </section>
+
+  <footer class="home-foot">فهلوة — لعبة أسئلة بين فريقين على شاشة واحدة</footer>
+</section>
+
+<!-- ===== تسجيل الدخول / حساب جديد ===== -->
+<section id="screen-auth" class="screen">
+  <div class="auth-wrap">
+    <div class="auth-card">
+      <img class="auth-logo" src="images/logo-mark.png" alt="" width="58" height="58">
+      <div class="auth-tabs" role="tablist">
+        <button id="tab-login" class="auth-tab on" type="button" role="tab" aria-selected="true">تسجيل الدخول</button>
+        <button id="tab-signup" class="auth-tab" type="button" role="tab" aria-selected="false">حساب جديد</button>
+      </div>
+
+      <form id="form-login" class="auth-form" novalidate>
+        <div>
+          <label class="field-label" for="login-email">البريد الإلكتروني</label>
+          <input id="login-email" class="field" type="email" inputmode="email" dir="ltr" placeholder="name@example.com" autocomplete="username">
+        </div>
+        <div>
+          <label class="field-label" for="login-pass">كلمة السر</label>
+          <input id="login-pass" class="field" type="password" placeholder="••••••" autocomplete="current-password">
+        </div>
+        <p id="login-msg" class="auth-msg" role="alert"></p>
+        <button class="btn btn-primary auth-submit" type="submit">دخول</button>
+      </form>
+
+      <form id="form-signup" class="auth-form" hidden novalidate>
+        <div>
+          <label class="field-label" for="signup-name">اسمك</label>
+          <input id="signup-name" class="field" type="text" placeholder="اسمك" maxlength="24" autocomplete="name">
+        </div>
+        <div>
+          <label class="field-label" for="signup-email">البريد الإلكتروني</label>
+          <input id="signup-email" class="field" type="email" inputmode="email" dir="ltr" placeholder="name@example.com" autocomplete="email">
+        </div>
+        <div>
+          <label class="field-label" for="signup-pass">كلمة السر</label>
+          <input id="signup-pass" class="field" type="password" placeholder="٦ حروف على الأقل" autocomplete="new-password">
+        </div>
+        <div>
+          <label class="field-label" for="signup-pass2">تأكيد كلمة السر</label>
+          <input id="signup-pass2" class="field" type="password" placeholder="اكتبها تاني" autocomplete="new-password">
+        </div>
+        <p id="signup-msg" class="auth-msg" role="alert"></p>
+        <button class="btn btn-primary auth-submit" type="submit">إنشاء الحساب وابدأ</button>
+      </form>
+
+      <p class="auth-note">الحساب بيتحفظ على الجهاز ده بس. مفيش سيرفر ومفيش حد تاني بيشوفه، وكلمة السر مش بتتبعت لأي مكان.</p>
+      <div class="auth-links">
+        <button id="btn-guest" class="link-btn" type="button">العب من غير حساب</button>
+        <button id="btn-forgot" class="link-btn" type="button" hidden>نسيت كلمة السر؟</button>
+      </div>
+    </div>
+    <button class="btn btn-ghost btn-sm auth-back" data-back="home" type="button">رجوع</button>
+  </div>
+</section>
+
+<!-- ===== اختيار الفئات ===== -->
+<section id="screen-categories" class="screen">
+  <div class="cats-wrap">
+    <div class="steps" aria-label="خطوات اللعبة">
+      <span class="step on">١ · اختيار الفئات</span>
+      <span class="step">٢ · معلومات الفرق</span>
+      <span class="step">٣ · اللعب</span>
+    </div>
+
+    <header class="page-head">
+      <h1>اختر الفئات</h1>
+      <p class="hint">كل فريق يختار ٣ فئات — ٦ فئات و٣٦ سؤال. الفئات المختارة كلها بتفتح للفريقين على البورد.</p>
+    </header>
+
+    <div class="cats-turn" id="cats-turn">
+      <span class="ct-dot"></span>
+      <span class="ct-text" id="cats-turn-text">دور الفريق الأول</span>
+      <span class="ct-count" id="cats-turn-count">٠ / ٣</span>
+    </div>
+
+    <div class="cats-tools">
+      <div class="cats-search">
+        <input id="cat-search" class="field" type="search" placeholder="ابحث باسم الفئة" aria-label="ابحث باسم الفئة">
+      </div>
+      <button id="btn-random" class="btn" type="button">اختر فئات عشوائية</button>
+    </div>
+
+    <div id="cats-grid" class="cats-grid"></div>
+    <p id="cats-empty" class="hint cats-empty" hidden>مفيش فئة بالاسم ده.</p>
+
+    <div class="cats-summary" id="cats-summary"></div>
+
+    <div class="setup-actions">
+      <p id="cats-msg" class="setup-msg"></p>
+      <div class="setup-btns">
+        <button class="btn btn-ghost" data-back="home" type="button">رجوع</button>
+        <button id="btn-cats-next" class="btn-start" type="button">كمّل</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== معلومات الفرق ===== -->
+<section id="screen-setup" class="screen">
+  <div class="setup-wrap">
+    <div class="steps" aria-label="خطوات اللعبة">
+      <span class="step done">١ · اختيار الفئات</span>
+      <span class="step on">٢ · معلومات الفرق</span>
+      <span class="step">٣ · اللعب</span>
+    </div>
+
+    <header class="page-head">
+      <h1>حدد معلومات الفرق</h1>
+      <p class="hint">الاسم واللون ووسائل المساعدة ووقت السؤال</p>
+    </header>
+
+    <div class="setup-cats" id="setup-cats"></div>
+
+    <div class="setup-grid">
+      <div class="setup-col">
+        <div>
+          <label class="field-label" for="game-name-input">اسم اللعبة</label>
+          <input id="game-name-input" type="text" class="field" placeholder="اسم اللعبة" maxlength="30" value="فهلوة">
+        </div>
+
+        <div class="time-pick">
+          <span class="field-label">وقت السؤال</span>
+          <div class="timer-opts" id="setup-timer-opts"></div>
+        </div>
+
+        <div class="team-card" id="team-card-a">
+          <div class="team-card-head">
+            <span class="team-dot"></span>
+            <h3>الفريق الأول</h3>
+          </div>
+          <div>
+            <label class="field-label" for="team-a-name">اسم الفريق</label>
+            <input id="team-a-name" type="text" class="field" placeholder="اسم الفريق" maxlength="22" value="الفريق الأول">
+          </div>
+          <div>
+            <span class="field-label">لون الفريق</span>
+            <div class="color-row" id="colors-a"></div>
+          </div>
+          <div>
+            <p class="pick-label" id="pick-label-a">اختار 3 وسائل مساعدة</p>
+            <div class="lives-grid" id="lives-a"></div>
+          </div>
+        </div>
+
+        <div class="team-card" id="team-card-b">
+          <div class="team-card-head">
+            <span class="team-dot"></span>
+            <h3>الفريق التاني</h3>
+          </div>
+          <div>
+            <label class="field-label" for="team-b-name">اسم الفريق</label>
+            <input id="team-b-name" type="text" class="field" placeholder="اسم الفريق" maxlength="22" value="الفريق التاني">
+          </div>
+          <div>
+            <span class="field-label">لون الفريق</span>
+            <div class="color-row" id="colors-b"></div>
+          </div>
+          <div>
+            <p class="pick-label" id="pick-label-b">اختار 3 وسائل مساعدة</p>
+            <div class="lives-grid" id="lives-b"></div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="players-panel">
+        <div class="players-head">قسملي الفرق</div>
+        <p class="players-sub">عدد اللاعبين</p>
+        <div class="stepper">
+          <button id="p-plus" type="button" aria-label="زيادة">+</button>
+          <span id="p-count">2</span>
+          <button id="p-minus" type="button" aria-label="نقصان">-</button>
+        </div>
+        <div id="player-names" class="player-names"></div>
+        <button id="btn-split" class="btn-split" type="button">عطي التقسيمة</button>
+        <div id="split-result" class="split-result"></div>
+      </aside>
+    </div>
+
+    <div class="setup-actions">
+      <p id="setup-msg" class="setup-msg"></p>
+      <div class="setup-btns">
+        <button class="btn btn-ghost" data-back="categories" type="button">رجوع للفئات</button>
+        <button id="btn-start" class="btn-start" type="button">ابدأ اللعب</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== البورد ===== -->
+<section id="screen-board" class="screen">
+  <header class="topbar">
+    <div class="score-card" id="score-a">
+      <div class="sc-row">
+        <span class="sc-name" id="sc-a-name"></span>
+        <span class="sc-pts" id="sc-a-pts">0</span>
+      </div>
+      <div class="sc-lifes" id="sc-a-lifes"></div>
+    </div>
+    <div class="turn-col">
+      <span class="game-title" id="board-game-name"></span>
+      <button class="turn-badge" id="turn-switch" type="button"></button>
+    </div>
+    <div class="score-card" id="score-b">
+      <div class="sc-row">
+        <span class="sc-name" id="sc-b-name"></span>
+        <span class="sc-pts" id="sc-b-pts">0</span>
+      </div>
+      <div class="sc-lifes" id="sc-b-lifes"></div>
+    </div>
+  </header>
+  <div id="board" class="board"></div>
+  <footer class="board-foot">
+    <div class="board-actions">
+      <button id="btn-board-back" class="btn btn-ghost btn-sm" type="button" title="ارجع لمعلومات الفرق">→ رجوع</button>
+      <button id="btn-end-game" class="btn btn-ghost btn-sm" type="button">خلص اللعبة</button>
+    </div>
+  </footer>
+</section>
+
+<!-- ===== السؤال ===== -->
+<section id="screen-question" class="screen">
+  <div class="q-top">
+    <span class="q-value" id="q-value">200 نقطة</span>
+    <div class="q-timer" id="q-timer">
+      <button id="btn-timer" class="timer-btn icon" type="button" title="وقف" aria-label="وقف" aria-pressed="false">
+        <svg class="ico-pause" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="6.5" y="4.5" width="4" height="15" rx="1.3"></rect><rect x="13.5" y="4.5" width="4" height="15" rx="1.3"></rect></svg>
+        <svg class="ico-play" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7.6 4.9v14.2a1 1 0 0 0 1.53.85l11-7.1a1 1 0 0 0 0-1.7l-11-7.1a1 1 0 0 0-1.53.85z"></path></svg>
+      </button>
+      <button id="btn-timer-reset" class="timer-btn ghost icon" type="button" title="إعادة" aria-label="إعادة">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19.6 12a7.6 7.6 0 1 1-2.4-5.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"></path><path d="M19.9 3.9v5.2h-5.2" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+      </button>
+      <span id="timer-text">00:45</span>
+      <svg class="timer-ring" viewBox="0 0 36 36" aria-hidden="true">
+        <circle class="ring-bg" cx="18" cy="18" r="15.5"></circle>
+        <circle class="ring-fg" id="ring-fg" cx="18" cy="18" r="15.5"></circle>
+      </svg>
+    </div>
+    <span class="q-cat" id="q-cat">فن</span>
+  </div>
+
+  <div class="q-frame">
+    <div class="q-body">
+      <p class="q-text" id="q-text"></p>
+      <p class="q-answer" id="q-answer" hidden></p>
+      <div class="q-img noimg" id="q-img"></div>
+      <p class="q-hint" id="q-hint"></p>
+    </div>
+
+    <div class="q-stage">
+      <!-- مين اللي جاوب -->
+      <div class="who" id="who-panel" hidden>
+        <p class="who-title">أي فريق خد السؤال؟</p>
+        <div class="who-btns">
+          <button id="who-a" class="who-btn who-a" type="button"><span id="who-a-name">الفريق الأول</span></button>
+          <button id="who-b" class="who-btn who-b" type="button"><span id="who-b-name">الفريق التاني</span></button>
+        </div>
+        <button id="who-none" class="who-btn who-none" type="button"><span>ولا أحد</span></button>
+      </div>
+    </div>
+
+    <div class="q-frame-foot">
+      <div class="q-foot-start">
+        <button id="btn-q-back" class="btn-back-q" type="button" title="ارجع للبورد من غير ما السؤال يتحسب">→ رجوع</button>
+        <span class="q-team" id="q-team"></span>
+      </div>
+      <div class="q-actions">
+        <button id="btn-back-q" class="btn-back-q" type="button" hidden>↩ ارجع للسؤال</button>
+        <button id="btn-reveal" class="btn-reveal" type="button">الإجابة</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="teams-row">
+    <div class="team-line" id="team-line-a">
+      <span class="tl-name" id="tl-a-name"></span>
+      <span class="tl-pts" id="tl-a-pts">0</span>
+    </div>
+    <div class="team-line" id="team-line-b">
+      <span class="tl-name" id="tl-b-name"></span>
+      <span class="tl-pts" id="tl-b-pts">0</span>
+    </div>
+  </div>
+
+  <div class="help-row">
+    <div class="help-col">
+      <span class="help-title">وسائل المساعدة</span>
+      <div class="help-chips" id="help-a"></div>
+    </div>
+    <div class="help-col">
+      <span class="help-title">وسائل المساعدة</span>
+      <div class="help-chips" id="help-b"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== النهاية ===== -->
+<section id="screen-end" class="screen">
+  <button id="btn-sound" class="sound-toggle" type="button">الصوت: شغال</button>
+  <div class="confetti" id="confetti"></div>
+  <div class="end-wrap">
+    <img class="end-logo" src="images/logo-mark.png" alt="فهلوة" width="76" height="76">
+    <div class="end-banner">Good Luck</div>
+    <p class="end-winner" id="end-title"></p>
+    <div id="end-scores" class="end-scores"></div>
+    <div class="end-actions">
+      <button id="btn-restart" class="btn-end play" type="button">العب مرة تانية</button>
+      <button id="btn-change-cats" class="btn-end" type="button">غيّر الفئات</button>
+      <button id="btn-exit" class="btn-end exit" type="button">الخروج</button>
+    </div>
+  </div>
+</section>
+
+<div class="burst" id="burst" aria-hidden="true"></div>
+
+<script src="questions.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
