@@ -81,10 +81,23 @@
     <div class="auth-card">
       <img class="auth-logo" src="images/logo-mark.png" alt="" width="58" height="58">
       <h2 class="act-title">رصيد الألعاب</h2>
-      <p class="hint act-hint">١. اختار الباقة وحوّل بأي طريقة. ٢. ابعت صورة التحويل على واتساب. ٣. حط الكود اللي هيوصلك تحت.</p>
+      <p class="hint act-hint">١. اختار الباقة وحوّل المبلغ. ٢. ابعت صورة أو ملف التحويل من هنا. ٣. حط الكود اللي هيوصلك تحت.</p>
       <select id="pack" class="field"><option value="0">لعبة واحدة — ٢٠ جنيه</option><option value="1">لعبتين — ٤٠ جنيه</option><option value="2">٤ ألعاب — ٨٠ جنيه</option><option value="3">٦ ألعاب — ١٦٠ جنيه</option></select>
       <div id="pay-info" class="hint"></div>
-      <button id="btn-receipt" class="btn btn-ghost auth-submit" type="button">ابعت صورة التحويل على واتساب</button>
+
+      <div class="proof-box">
+        <p class="proof-step">بعد ما تحوّل، ابعت صورة أو ملف التحويل (صورة أو PDF) من هنا عشان يوصلك الكود.</p>
+        <input id="proof-file" type="file" accept="image/*,application/pdf" hidden>
+        <button id="btn-proof-pick" class="btn btn-ghost auth-submit" type="button">اختار صورة أو ملف التحويل</button>
+        <div id="proof-prev" class="proof-prev" hidden>
+          <img id="proof-img" class="proof-img" alt="">
+          <span id="proof-name" class="proof-name"></span>
+          <button id="btn-proof-clear" class="btn btn-ghost btn-sm" type="button">شيل الملف</button>
+        </div>
+        <button id="btn-receipt" class="btn btn-primary auth-submit" type="button">ابعت التحويل</button>
+        <button id="btn-share-proof" class="btn btn-ghost auth-submit" type="button" hidden>إرفاق صورة التحويل</button>
+        <p id="proof-msg" class="proof-msg" role="status"></p>
+      </div>
       <form id="form-activate" class="auth-form" novalidate>
         <div>
           <label class="field-label" for="code-input">كود التفعيل</label>
@@ -95,6 +108,8 @@
         <button class="btn btn-primary auth-submit" type="submit">فعّل الكود</button>
       </form>
       <p id="act-status" class="hint act-status"></p>
+      <button id="btn-act-logout" class="btn btn-ghost auth-back" type="button">تسجيل الخروج</button>
+      <button id="btn-act-home" class="btn btn-ghost auth-back" type="button">الصفحة الرئيسية</button>
       <button class="btn btn-ghost auth-back" data-back="home" type="button">رجوع</button>
     </div>
   </div>
@@ -312,6 +327,9 @@
   <footer class="board-foot">
     <div class="board-actions">
       <button id="btn-board-back" class="btn btn-ghost btn-sm" type="button" title="ارجع لمعلومات الفرق">→ رجوع</button>
+      <button id="btn-leave" class="btn btn-ghost btn-sm btn-leave" type="button" title="اقفل اللعبة واخرج للرئيسية">
+        <span class="door-ico" aria-hidden="true"></span> خروج
+      </button>
       <button id="btn-end-game" class="btn btn-ghost btn-sm" type="button">خلص اللعبة</button>
     </div>
   </footer>
@@ -361,6 +379,9 @@
     <div class="q-frame-foot">
       <div class="q-foot-start">
         <button id="btn-q-back" class="btn-back-q" type="button" title="ارجع للبورد من غير ما السؤال يتحسب">→ رجوع</button>
+        <button id="btn-leave-q" class="btn-back-q btn-leave" type="button" title="اقفل اللعبة واخرج للرئيسية">
+          <span class="door-ico" aria-hidden="true"></span> خروج
+        </button>
         <span class="q-team" id="q-team"></span>
       </div>
       <div class="q-actions">
@@ -404,11 +425,26 @@
     <div id="end-scores" class="end-scores"></div>
     <div class="end-actions">
       <button id="btn-restart" class="btn-end play" type="button">العب مرة تانية</button>
-      <button id="btn-change-cats" class="btn-end" type="button">غيّر الفئات</button>
       <button id="btn-exit" class="btn-end exit" type="button">الخروج</button>
     </div>
   </div>
 </section>
+
+<!-- ===== أنيميشن الخروج من اللعبة ===== -->
+<div class="leave-anim" id="leave-anim" aria-hidden="true" hidden>
+  <div class="la-stage">
+    <div class="la-door"><span class="la-door-in"></span></div>
+    <svg class="la-walker" viewBox="0 0 60 100" aria-hidden="true">
+      <circle cx="30" cy="15" r="9"></circle>
+      <line x1="30" y1="24" x2="30" y2="58"></line>
+      <line class="la-limb la-arm la-arm-l" x1="30" y1="32" x2="18" y2="50"></line>
+      <line class="la-limb la-arm la-arm-r" x1="30" y1="32" x2="42" y2="50"></line>
+      <line class="la-limb la-leg la-leg-l" x1="30" y1="58" x2="19" y2="90"></line>
+      <line class="la-limb la-leg la-leg-r" x1="30" y1="58" x2="41" y2="90"></line>
+    </svg>
+  </div>
+  <p class="la-text">بنسيب اللعبة…</p>
+</div>
 
 <div class="burst" id="burst" aria-hidden="true"></div>
 

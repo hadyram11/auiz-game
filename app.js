@@ -151,14 +151,163 @@ function renderActivate() {
 function openActivate() {
   $('#code-msg').textContent = '';
   $('#code-input').value = '';
+  const pf = $('#proof-file');
+  if (pf) pf.value = '';
+  setProof(null);
   renderActivate();
   show('activate');
 }
 
+/* ---------- إثبات التحويل: صورة أو ملف، وبعدها مشاركة ---------- */
+let proofFile = null;
+let proofUrl = null;
+
+function setProof(file) {
+  const box = $('#proof-prev');
+  const img = $('#proof-img');
+  const name = $('#proof-name');
+  const msg = $('#proof-msg');
+  if (!box) return;
+
+  if (proofUrl) { try { URL.revokeObjectURL(proofUrl); } catch (e) {} proofUrl = null; }
+  proofFile = file || null;
+  if (msg) msg.textContent = '';
+
+  if (!proofFile) {
+    box.hidden = true;
+    img.removeAttribute('src');
+    img.hidden = true;
+    name.textContent = '';
+    updateShareBtn();
+    return;
+  }
+
+  box.hidden = false;
+  const kb = Math.max(1, Math.round(proofFile.size / 1024));
+  name.textContent = proofFile.name + ' · ' + kb + ' ك.ب';
+  if ((proofFile.type || '').indexOf('image/') === 0) {
+    proofUrl = URL.createObjectURL(proofFile);
+    img.src = proofUrl;
+    img.hidden = false;
+  } else {
+    img.removeAttribute('src');
+    img.hidden = true;
+  }
+  updateShareBtn();
+}
+
+function packText() {
+  const pack = (window.FHL && window.FHL.PACKS[Number($('#pack').value)]) || { games: 1, price: 20 };
+  return 'تحويل فهلوة — ' + pack.games + ' لعبة بسعر ' + pack.price + ' جنيه.';
+}
+
+/* ---------- الخروج من اللعبة كلها (بأنيميشن الباب) ---------- */
+let leaving = false;
+
+function playLeaveAnim(done) {
+  const box = $('#leave-anim');
+  if (!box) { done(); return; }
+  leaving = true;
+  box.hidden = false;
+  box.classList.remove('go');
+  // إعادة تشغيل الأنيميشن لو اتفتح تاني
+  void box.offsetWidth;
+  box.classList.add('go');
+  setTimeout(function () {
+    box.hidden = true;
+    box.classList.remove('go');
+    leaving = false;
+    done();
+  }, 1500);
+}
+
+function leaveGame() {
+  if (leaving) return;
+  const midGame = state.started && !state.over;
+  if (midGame && !window.confirm('تخرج من اللعبة؟ اللعبة الحالية هتقفل والنتايج مش هتتحفظ.')) return;
+
+  stopTimer();
+  beep(360, 0.09, 'sine', 0.6);
+  playLeaveAnim(function () {
+    state = freshState();
+    applyTeamColors();
+    if (guestMode) { session = null; guestMode = false; updateHomeAccount(); }
+    renderSubStrip();
+    show('home');
+  });
+}
+
+function isMobileDevice() {
+  return /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '');
+}
+
+/* مشاركة الملف نفسه متاحة على الموبايل بس — على الكمبيوتر كل حاجة بتروح لرابط واتساب */
+function proofShareSupported() {
+  return !!(isMobileDevice() && proofFile && navigator.canShare && navigator.canShare({ files: [proofFile] }));
+}
+
+function updateShareBtn() {
+  const btn = $('#btn-share-proof');
+  if (btn) btn.hidden = !proofShareSupported();
+}
+
+/* رابط واتساب مباشر على الرقم برسالة جاهزة */
+function waUrl(extra) {
+  const wa = (window.FHL && window.FHL.PAY && window.FHL.PAY.whatsapp) || '';
+  if (!wa) return '';
+  const text = packText() + (extra ? ' ' + extra : '');
+  return 'https://wa.me/' + wa + '?text=' + encodeURIComponent(text);
+}
+
+/* فتح واتساب على الرقم برسالة جاهزة: تاب جديد على الكمبيوتر، ونفس التاب على الموبايل.
+   لو المتصفح قفل التاب الجديد، بنفتح اللينك في نفس التاب — مفيش نافذة مشاركة ولا سكربت وسيط. */
+function openWhatsApp(url) {
+  if (!url) return false;
+  if (isMobileDevice()) { window.location.href = url; return true; }
+  let w = null;
+  try { w = window.open(url, '_blank'); } catch (e) { w = null; }
+  if (!w) { window.location.href = url; return true; }
+  try { w.opener = null; } catch (e) {}
+  return true;
+}
+
+/* زرار «ابعت التحويل»: بيفتح واتساب على الرقم بالرسالة الجاهزة، من غير أي شرط على الملف */
 function sendReceipt() {
-  const pack = window.FHL.PACKS[Number($('#pack').value)];
-  const msg = 'عايز كود ' + pack.games + ' لعبة بسعر ' + pack.price + ' جنيه. هبعت صورة التحويل.';
-  window.open('https://wa.me/' + window.FHL.PAY.whatsapp + '?text=' + encodeURIComponent(msg), '_blank');
+  const msg = $('#proof-msg');
+  const url = waUrl('هبعت صورة التحويل هنا.');
+  if (!url) {
+    if (msg) msg.textContent = 'رقم واتساب مش متظبط في الموقع.';
+    return;
+  }
+  openWhatsApp(url);
+  if (msg) {
+    msg.textContent = proofShareSupported()
+      ? 'فاتحلك واتساب والرسالة جاهزة — دوس إرسال. ولو عايز ترفق صورة التحويل، اضغط «إرفاق صورة التحويل».'
+      : 'فاتحلك واتساب والرسالة جاهزة — دوس إرسال. صورة التحويل ترفقها من واتساب نفسه.';
+  }
+}
+
+/* زرار «شارك صورة التحويل»: بيستخدم مشاركة الموبايل عشان يرفق الملف نفسه */
+async function shareProof() {
+  const msg = $('#proof-msg');
+  if (!proofFile) return;
+  try {
+    await navigator.share({ files: [proofFile], title: 'إثبات التحويل — فهلوة', text: packText() + ' صورة التحويل.' });
+    if (msg) msg.textContent = 'تمام — التحويل اتبعت.';
+  } catch (err) {
+    if (err && err.name === 'AbortError') return;
+    if (msg) msg.textContent = 'المتصفح مش قادر يشارك الملف — نزّل الصورة وارفعها في واتساب.';
+    try {
+      const u = URL.createObjectURL(proofFile);
+      const a = document.createElement('a');
+      a.href = u;
+      a.download = proofFile.name || 'transfer';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function () { URL.revokeObjectURL(u); }, 4000);
+    } catch (e) {}
+  }
 }
 
 async function applyCode(e) {
@@ -1624,31 +1773,14 @@ function resetProgress() {
   state.started = false;
 }
 
-/* ---------- ربط الأزرار ---------- */
-/* ---------- إعادة نفس اللعبة: نفس الفئات ونفس الفرق، النقاط من الأول ---------- */
+/* ---------- لعبة جديدة من شاشة النهاية ---------- */
 function replayGame() {
+  // لعبة جديدة من شاشة النهاية: لو مفيش رصيد (ولا لعبة مجانية) بنوديه للشراء،
+  // ولو عنده رصيد بنوديه لاختيار الفئات
   if (!canPlayNow()) { openActivate(); return; }
-  if (!state.categories.length || !state.categories.every(available)) { startFlow(); return; }
-  if (window.FHL) window.FHL.consume();
-  renderSubStrip();
-  state.teams.forEach(function (t) { t.score = 0; t.usedLives = {}; });
-  state.used = {};
-  state.over = false;
-  state.current = null;
-  state.revealed = false;
-  state.who = null;
-  state.skipNext = [false, false];
-  state.turn = 0;
-  state.started = true;
-  state.paused = false;
-  state.timeLeft = state.timeLimit;
-  applyTeamColors();
-  renderBoard();
-  show('board');
-  beep(640, 0.09, 'triangle', 0.8);
+  startFlow();
 }
 
-/* ---------- ربط الأزرار ---------- */
 document.addEventListener('DOMContentLoaded', function () {
   $('#game-name').textContent = GAME_NAME;
   document.title = GAME_NAME + ' — أسئلة بين فريقين';
@@ -1659,13 +1791,25 @@ document.addEventListener('DOMContentLoaded', function () {
   $('#btn-activate-open').addEventListener('click', openActivate);
   $('#form-activate').addEventListener('submit', applyCode);
   $('#btn-receipt').addEventListener('click', sendReceipt);
+  $('#btn-share-proof').addEventListener('click', shareProof);
+  $('#btn-proof-pick').addEventListener('click', function () { $('#proof-file').click(); });
+  $('#proof-file').addEventListener('change', function (e) {
+    const f = e.target.files && e.target.files[0];
+    setProof(f || null);
+  });
+  $('#btn-proof-clear').addEventListener('click', function () {
+    $('#proof-file').value = '';
+    setProof(null);
+  });
   document.querySelectorAll('[data-pack]').forEach(function (btn) {
     btn.addEventListener('click', function () { openActivate(); $('#pack').value = btn.dataset.pack; });
   });
   $('#btn-restart').addEventListener('click', replayGame);
-  $('#btn-change-cats').addEventListener('click', function () { startFlow(); });
+
   $('#btn-sound').addEventListener('click', toggleSound);
   $('#btn-exit').addEventListener('click', function () {
+    leaveGame();
+    return;
     stopTimer();
     if (guestMode) { session = null; guestMode = false; updateHomeAccount(); }
     renderSubStrip();
@@ -1693,6 +1837,71 @@ document.addEventListener('DOMContentLoaded', function () {
       else state.teams[pair[1] === 'a' ? 0 : 1].name = v || (pair[1] === 'a' ? 'الفريق الأول' : 'الفريق التاني');
     });
   });
+
+  // ---- ربط باقي الشاشات (اتأكدنا من وجود العنصر قبل الربط) ----
+  function on(sel, ev, fn) {
+    const el = $(sel);
+    if (el) el.addEventListener(ev, fn);
+  }
+
+  // الشاشة الرئيسية
+  on('#btn-how', 'click', function () {
+    const how = $('#how');
+    if (how) how.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+  on('#btn-account', 'click', function () {
+    if (session && session.mode === 'account') { logout(); return; }
+    showAuth();
+  });
+
+  // تسجيل الدخول / حساب جديد
+  on('#tab-login', 'click', function () { setAuthTab('login'); });
+  on('#tab-signup', 'click', function () { setAuthTab('signup'); });
+  on('#form-login', 'submit', function (e) { e.preventDefault(); doLogin(); });
+  on('#form-signup', 'submit', function (e) { e.preventDefault(); doSignup(); });
+  on('#btn-guest', 'click', function () {
+    setSession('guest', 'ضيف');
+    startFlow();
+  });
+  on('#btn-forgot', 'click', function () {
+    if (!account) return;
+    if (!window.confirm('الحساب محفوظ على الجهاز بس، فمفيش استرجاع لكلمة السر. تحذف الحساب وتعمل واحد جديد؟')) return;
+    account = null;
+    lsDel(LS_ACCOUNT);
+    logout();
+    showAuth('signup');
+  });
+
+  // اختيار الفئات
+  on('#cat-search', 'input', renderCats);
+  on('#btn-random', 'click', randomCats);
+  on('#btn-cats-next', 'click', goSetup);
+
+  // اللعبة
+  on('#btn-start', 'click', startGame);
+  on('#btn-reveal', 'click', revealAnswer);
+  on('#btn-back-q', 'click', goBackToQuestion);
+  on('#who-a', 'click', function () { awardTo(0); });
+  on('#who-b', 'click', function () { awardTo(1); });
+  on('#who-none', 'click', noOneAnswered);
+  on('#btn-timer', 'click', toggleTimer);
+  on('#btn-timer-reset', 'click', resetTimer);
+  on('#btn-q-back', 'click', questionBack);
+  on('#btn-board-back', 'click', function () { goBackTo('setup'); });
+  on('#turn-switch', 'click', switchTurn);
+  on('#btn-end-game', 'click', endGame);
+  on('#btn-act-logout', 'click', function () {
+    if (!window.confirm('تسجيل الخروج من الحساب؟ هترجع للصفحة الرئيسية، والحساب نفسه بيفضل محفوظ على الجهاز.')) return;
+    logout();
+    renderSubStrip();
+    replaceScreen('home');
+  });
+  on('#btn-act-home', 'click', function () {
+    renderSubStrip();
+    replaceScreen('home');
+  });
+  on('#btn-leave', 'click', leaveGame);
+  on('#btn-leave-q', 'click', leaveGame);
 
   state = freshState();
   applyTeamColors();

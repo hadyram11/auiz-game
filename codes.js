@@ -5,11 +5,11 @@
   // ===== عدّل هنا =====
   var PUBLIC_KEY = '';   // انسخه من admin.html
   var PAY = {
-    vodafone: 'اكتب رقم فودافون كاش',
-    instapay: 'اكتب عنوان إنستاباي',
-    iban: 'اكتب الـ IBAN التركي',
-    ibanName: 'اكتب اسم صاحب الحساب',
-    whatsapp: ''         // رقمك بكود الدولة من غير + ولا مسافات
+    vodafone: '01014436071',
+    instapay: '01014436071',
+    iban: 'TR21 0001 0090 1005 5636 4050 01',
+    ibanName: 'Hady ramadan Mohamed Mohamed',
+    whatsapp: '905526487589'   // رقم واتساب اللي بيستقبل التحويلات (كود الدولة من غير + ولا مسافات)
   };
   var PACKS = [ {games:1, price:20}, {games:2, price:40}, {games:4, price:80}, {games:6, price:160} ];
   var FREE_GAMES = 1;    // ألعاب مجانية لكل حساب (مرة واحدة)
