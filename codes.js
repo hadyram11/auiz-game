@@ -3,7 +3,7 @@
   'use strict';
 
   // ===== عدّل هنا =====
-  var PUBLIC_KEY = '';   // انسخه من admin.html
+  var PUBLIC_KEY = 'MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAENagdq0RRmX8k9p7wwTPxTtXvZ5-U4ExaemCVFlrSXefp82ayr9Y_v-rBJzOQXwJsqfhcb8XW3BNu6YuWrX0mrw';   // انسخه من admin.html
   var PAY = {
     vodafone: '01014436071',
     instapay: '01014436071',
